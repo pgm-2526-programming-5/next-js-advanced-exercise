@@ -7,16 +7,28 @@ import {
   Text,
   TextField,
 } from "@radix-ui/themes";
+import prisma from "@/lib/client";
+import { TaskPriority } from "@/app/_generated/prisma";
 
 export default function NewTaskPage() {
   async function createTask(formData: FormData) {
     "use server";
 
-    console.log({
-      title: formData.get("title"),
-      deadline: formData.get("deadline"),
-      priority: formData.get("priority"),
-      isCompleted: formData.get("isCompleted"),
+    formData.keys().forEach((key: string) => {
+      if (formData.get(key) === null) {
+        throw new Error(`Form field with key ${key} can not be found!`);
+      }
+    });
+
+    await prisma.task.create({
+      data: {
+        title: formData.get("title") as string,
+        priority: (
+          formData.get("priority") as string
+        ).toUpperCase() as TaskPriority,
+        deadline: new Date(formData.get("deadline") as string).toISOString(),
+        isCompleted: formData.get("isCompleted") === "on" ? true : false,
+      },
     });
   }
 

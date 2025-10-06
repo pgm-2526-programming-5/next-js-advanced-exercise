@@ -9,6 +9,7 @@ import {
 } from "@radix-ui/themes";
 import prisma from "@/lib/client";
 import { TaskPriority } from "@/app/_generated/prisma";
+import { redirect } from "next/navigation";
 
 export default function NewTaskPage() {
   async function createTask(formData: FormData) {
@@ -30,6 +31,8 @@ export default function NewTaskPage() {
         isCompleted: formData.get("isCompleted") === "on" ? true : false,
       },
     });
+
+    redirect("/tasks");
   }
 
   return (
